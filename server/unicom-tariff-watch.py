@@ -50,6 +50,8 @@ def post(path, params):
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:
                 body = json.loads(resp.read().decode("utf-8", "replace"))
+            if body.get("code") == "0001" and path == "/threeLevelName":
+                return {"dataList": []}  # 空分类
             if body.get("code") != "0000":
                 raise RuntimeError(f"{path} code={body.get('code')} msg={body.get('msg')}")
             return body.get("data") or {}
