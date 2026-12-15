@@ -345,6 +345,58 @@
           "desc": "百度翻译开放平台的密钥, 只存在本机 BoxJS 里."
         }
       ]
+    },
+    {
+      "id": "exchangeRate",
+      "name": "汇率查询",
+      "author": "@texing602",
+      "repo": "https://github.com/texing602/Quantumult_X/tree/main/check_in/exchange",
+      "icons": [
+        "https://github.com/texing602.png",
+        "https://github.com/texing602.png"
+      ],
+      "keys": [
+        "@exchangeRate.base",
+        "@exchangeRate.currencies",
+        "@exchangeRate.digits"
+      ],
+      "settings": [
+        {
+          "id": "@exchangeRate.base",
+          "name": "基准货币",
+          "val": "CNY",
+          "type": "text",
+          "persistentHint": true,
+          "desc": "填货币代码, 如 CNY / USD / HKD, 默认 CNY 人民币."
+        },
+        {
+          "id": "@exchangeRate.currencies",
+          "name": "要查的币种",
+          "val": "USD,HKD,SGD,TWD,JPY,EUR,GBP",
+          "type": "textarea",
+          "persistentHint": true,
+          "desc": "每行一个代码, 也可用逗号或空格分隔, 如 USD,HKD,JPY. 也可以带名称和旗帜: THB|泰铢|🇹🇭. 常见币种内置名称, 只填代码即可. 留空用默认 7 种."
+        },
+        {
+          "id": "@exchangeRate.digits",
+          "name": "保留小数位",
+          "val": "2",
+          "type": "text",
+          "persistentHint": true,
+          "desc": "0-6, 默认 2."
+        }
+      ],
+      "descs_html": [
+        "查基准货币对各币种的汇率, 结果发通知.",
+        "币种自己填: 每行一个代码, 或逗号分隔.",
+        "改完配置先保存, 再点下面的手动查询."
+      ],
+      "scripts": [
+        {
+          "name": "手动查询汇率（改完配置保存后执行）",
+          "script": "https://raw.githubusercontent.com/texing602/Quantumult_X/main/check_in/exchange/exchange.js"
+        }
+      ]
     }
   ]
 }
