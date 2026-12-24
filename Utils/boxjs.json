@@ -352,8 +352,8 @@
       "author": "@texing602",
       "repo": "https://github.com/texing602/QuantumultX/tree/main/Script/check_in/exchange",
       "icons": [
-        "https://github.com/texing602.png",
-        "https://github.com/texing602.png"
+        "https://raw.githubusercontent.com/Orz-3/mini/master/Color/exchangerate.png",
+        "https://raw.githubusercontent.com/Orz-3/mini/master/Color/exchangerate.png"
       ],
       "keys": [
         "@exchangeRate.base",
