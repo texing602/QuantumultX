@@ -1,0 +1,7 @@
+# 中信银行开屏图拦截 v2（未实测）
+# 用法：QX 重写 → 添加引用，粘贴本 snippet 地址；或把下面两行手动加进配置 [rewrite_local] 与 [mitm]
+# 脚本需先放到可访问地址（GitHub raw / 本地文件），把下面 JS 地址换成实际地址
+# 生效条件：清中信银行缓存（WQFiles 或卸载重装）后首次打开，开屏图预下载被 404
+hostname = autoload.bank.ecitic.com
+
+^https:\/\/autoload\.bank\.ecitic\.com\/.*\.(jpg|jpeg|png)(\?.*)?$ url script-response-body https://raw.githubusercontent.com/texing602/QuantumultX/main/AdBlock/citic-openscreen-v2.js

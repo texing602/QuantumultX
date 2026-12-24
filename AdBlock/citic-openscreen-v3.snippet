@@ -1,0 +1,4 @@
+# 中信银行开屏图拦截 v3（v1+v2 合并，只需开这一个）
+hostname = autoload.bank.ecitic.com, imcs.citicbank.com
+
+^https?:\/\/(autoload\.bank\.ecitic\.com|imcs\.citicbank\.com)\/.*\.(jpg|jpeg|png)(\?.*)?$ url script-response-body https://raw.githubusercontent.com/texing602/QuantumultX/main/AdBlock/citic-openscreen-v3.js
