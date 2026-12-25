@@ -1,7 +1,8 @@
-# QQ音乐去广告（开屏/广告下发，2026-12-25 抓包，v3 加广告SDK配置）
-hostname = music.y.qq.com, mc.tencentmusic.com, adcdn6.tencentmusic.com, c6.y.qq.com
+# QQ音乐去广告（开屏/广告下发，2026-12-25 抓包，v4 加开屏视频CDN）
+hostname = music.y.qq.com, mc.tencentmusic.com, adcdn6.tencentmusic.com, qkcdn6-media.tencentmusic.com, c6.y.qq.com
 
 ^https://music\.y\.qq\.com/maproxy/getPbCompressAd url reject
 ^https://mc\.tencentmusic\.com/sdk/ url reject
 ^https://adcdn6\.tencentmusic\.com/ url reject-200
+^https://qkcdn6-media\.tencentmusic\.com/ url reject-200
 ^https://c6\.y\.qq\.com/tips/fcgi-bin/fcg_get_advert\.fcg url reject
