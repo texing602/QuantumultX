@@ -1,7 +1,7 @@
-# QQ音乐去广告（开屏/广告下发，2026-12-25 抓包）
+# QQ音乐去广告（开屏/广告下发，2026-12-25 抓包，v2 改 reject 跳过等待）
 hostname = music.y.qq.com, mc.tencentmusic.com, adcdn6.tencentmusic.com, c6.y.qq.com
 
-^https://music\.y\.qq\.com/maproxy/getPbCompressAd url reject-200
-^https://mc\.tencentmusic\.com/sdk/ad/ url reject-200
+^https://music\.y\.qq\.com/maproxy/getPbCompressAd url reject
+^https://mc\.tencentmusic\.com/sdk/ad/ url reject
 ^https://adcdn6\.tencentmusic\.com/ url reject-200
-^https://c6\.y\.qq\.com/tips/fcgi-bin/fcg_get_advert\.fcg url reject-200
+^https://c6\.y\.qq\.com/tips/fcgi-bin/fcg_get_advert\.fcg url reject
