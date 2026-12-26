@@ -1,0 +1,4 @@
+# 中国联通 App 去升级弹窗（getclientconfig 的 versionSTR 置空，DTO 配置保留）
+hostname = m.client.10010.com
+
+^https?:\/\/m\.client\.10010\.com\/mobileService\/customer\/getclientconfig\.htm url script-response-body https://raw.githubusercontent.com/texing602/QuantumultX/main/AdBlock/unicom-noupgrade.js
