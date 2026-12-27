@@ -397,6 +397,71 @@
           "script": "https://raw.githubusercontent.com/texing602/QuantumultX/main/Script/check_in/exchange/exchange.js"
         }
       ]
+    },
+    {
+      "author": "@texing602",
+      "descs_html": [
+        "抢中国联通「年终大回馈 联通送话费」50元话费券，只抢50元，不碰10元/2元（每人至多一张）。",
+        "先在联通 App 切到没抢过券的号，启用抓 Cookie 重写进「年终大促」活动页，Cookie 会自动存入 UNICOM_COOKIE；抓完立刻禁用重写，避免切号覆盖。",
+        "也可手动把整串 Cookie 粘贴到 UNICOM_COOKIE。Cookie 只存手机本地 BoxJS，不要外传。",
+        "正式抢前可把 UNICOM_GRAB_DRY 填 1 手动运行一次，只验证 Cookie/taskId/抢券地址、不提交；验证通过后务必清空 UNICOM_GRAB_DRY。",
+        "改完配置先保存。抢券当天保持 Quantumult X 开启、手机联网，不要锁屏杀后台。"
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/texing602/QuantumultX/main/icon/chinaunicom2.png",
+        "https://raw.githubusercontent.com/texing602/QuantumultX/main/icon/chinaunicom2.png"
+      ],
+      "id": "unicomGrab",
+      "keys": [
+        "UNICOM_COOKIE",
+        "UNICOM_COOKIE_TIME",
+        "BARK_KEY",
+        "UNICOM_GRAB_DRY"
+      ],
+      "name": "联通抢50元话费券",
+      "repo": "https://github.com/texing602/QuantumultX/tree/main/Script/check_in/chinaunicom",
+      "scripts": [
+        {
+          "name": "手动运行抢券脚本（验证时先填 UNICOM_GRAB_DRY=1）",
+          "script": "https://raw.githubusercontent.com/texing602/QuantumultX/main/Script/check_in/chinaunicom/unicom-grab-50.js"
+        }
+      ],
+      "settings": [
+        {
+          "autoGrow": true,
+          "desc": "没抢过券那个号在 activity.10010.com 的整串 Cookie。可用抓 Cookie 重写自动填入，也可手动粘贴。只存手机本地，不要外传；换号后必须重新抓取。",
+          "id": "UNICOM_COOKIE",
+          "name": "联通 Cookie（必填）",
+          "persistentHint": true,
+          "rows": 4,
+          "type": "textarea",
+          "val": ""
+        },
+        {
+          "desc": "抓 Cookie 脚本自动写入，一般不要手动改。用来确认 Cookie 是什么时候抓的。",
+          "id": "UNICOM_COOKIE_TIME",
+          "name": "Cookie 抓取时间",
+          "persistentHint": true,
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "只填 Key，不要填完整推送地址。填了抢券结果额外推 Bark，不填只用 Quantumult X 通知。",
+          "id": "BARK_KEY",
+          "name": "Bark Key（可选）",
+          "persistentHint": true,
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "填 1 只验证 Cookie/taskId/抢券地址、不提交抢券。验证通过后务必清空，否则正式抢券时不会提交。",
+          "id": "UNICOM_GRAB_DRY",
+          "name": "验证模式（正式抢前清空）",
+          "persistentHint": true,
+          "type": "text",
+          "val": ""
+        }
+      ]
     }
   ]
 }
