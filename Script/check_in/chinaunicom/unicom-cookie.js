@@ -1,5 +1,5 @@
 /*
-联通活动 Cookie 抓取（Quantumult X 重写脚本）【多账号追加版】
+联通活动 Cookie 抓取（Quantumult X 重写脚本）【多账号追加版 v2】
 
 用途：命中 activity.10010.com 请求时，把整串 Cookie 追加存入持久化变量
 UNICOM_COOKIE（BoxJS 可见），供 unicom-grab-50.js 抢券脚本读取。
@@ -28,14 +28,16 @@ function notify(subtitle, body) {
   if (typeof $notify !== "undefined") $notify("联通 Cookie 抓取", subtitle, body);
 }
 
-// 取 Cookie 里的账号标识（只用于本地去重判断，绝不打印/通知）
+// 取 Cookie 里的账号标识（只用于本地去重判断，绝不打印/通知值）
+// 注意：不能用 custId——同一实名下多个号码可能共用同一个客户 ID，
+// 切号会被误判成同一账号而覆盖。只用按号码区分的字段。
 function identityOf(cookie) {
   const pairs = {};
   String(cookie).split(";").forEach((p) => {
     const i = p.indexOf("=");
     if (i > 0) pairs[p.slice(0, i).trim()] = p.slice(i + 1).trim();
   });
-  for (const k of ["custId", "enc_acc", "c_mobile", "numToken"]) {
+  for (const k of ["enc_acc", "c_mobile", "numToken"]) {
     if (pairs[k]) return k + "=" + pairs[k];
   }
   return "";
@@ -82,7 +84,7 @@ try {
       $prefs.setValueForKey(list.join("\n###\n"), KEY);
       $prefs.setValueForKey(time, TIME_KEY);
       notify(`账号${idx + 1} ${action} ✅`,
-        `共 ${list.length} 个账号，长度 ${cookie.length}，时间 ${time}。切号再进活动页可追加下一个；全部抓完请禁用这条重写。`);
+        `共 ${list.length} 个账号，长度 ${cookie.length}，识别字段 ${id ? id.split("=")[0] : "无（整串判重）"}，时间 ${time}。切号再进活动页可追加下一个；全部抓完请禁用这条重写。`);
     }
   }
 } catch (e) {
