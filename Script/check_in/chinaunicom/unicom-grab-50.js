@@ -57,14 +57,16 @@ const BARK_KEY = readVar("BARK_KEY").trim();
 const SESSION = (readVar("UNICOM_SESSION") || "S5").trim();
 const DRY_RUN = readVar("UNICOM_GRAB_DRY").trim() === "1";
 
-// 取 Cookie 里的账号标识（只用于本地去重判断，绝不打印/通知）
+// 取 Cookie 里的账号标识（只用于本地去重判断，绝不打印/通知值）
+// 注意：不能用 custId——同一实名下多个号码可能共用同一个客户 ID，
+// 会把多账号误合并成一个。只用按号码区分的字段，与抓 Cookie 脚本一致。
 function identityOf(cookie) {
   const pairs = {};
   cookie.split(";").forEach((p) => {
     const i = p.indexOf("=");
     if (i > 0) pairs[p.slice(0, i).trim()] = p.slice(i + 1).trim();
   });
-  for (const k of ["custId", "enc_acc", "c_mobile", "numToken"]) {
+  for (const k of ["enc_acc", "c_mobile", "numToken"]) {
     if (pairs[k]) return k + "=" + pairs[k];
   }
   return "";
