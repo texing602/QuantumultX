@@ -7,7 +7,7 @@
  *
  * 多账号：UNICOM_COOKIE 里可放多串 Cookie，用换行或 ### 分隔，
  * 每个账号独立确认 taskId、现取抢券地址，10:00:00 并发提交，
- * 各自重试封顶 10 次、成功即停；通知汇总每个账号结果（只报序号和返回码）。
+ * 各自重试封顶 20 次、成功即停；通知汇总每个账号结果（只报序号和返回码）。
  * 同一账号的 Cookie 重复出现时自动去重（按账号标识字段判断，只留最新一串）。
  *
  * BoxJS / 持久化变量：
@@ -28,13 +28,13 @@
  *            -> 成功 code 0000 + uuid；0108 库存不足
  *   校验     GET /activityRecharge2026/task/winningRecord?uuid=<uuid>
  *
- * 节奏：每账号 10:00:00.0 第一发，间隔约 250ms 重试，总量封顶 10 次，
+ * 节奏：每账号 10:00:00.0 第一发，间隔约 250ms 重试，总量封顶 20 次，
  * 成功即停；0108 在开抢头几秒也重试（库存/放量可能有延迟）。
  */
 
 const BASE = "https://activity.10010.com";
 const FALLBACK_TASK_ID = "d24d00d9283f4fe0a1b60eeddee19d8e"; // 2026-12-27 的 50 元 taskId，明天可能变
-const MAX_ATTEMPTS = 10;
+const MAX_ATTEMPTS = 20;
 const RETRY_DELAY_MS = 250;
 
 function readVar(key) {
