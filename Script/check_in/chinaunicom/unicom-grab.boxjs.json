@@ -1,0 +1,74 @@
+{
+    "apps": [
+        {
+            "author": "@texing602",
+            "descs_html": [
+                "\u62a2\u4e2d\u56fd\u8054\u901a\u300c\u5e74\u7ec8\u5927\u56de\u9988 \u8054\u901a\u9001\u8bdd\u8d39\u300d50\u5143\u8bdd\u8d39\u5238\uff0c\u53ea\u62a250\u5143\uff0c\u4e0d\u78b010\u5143/2\u5143\uff08\u6bcf\u4eba\u81f3\u591a\u4e00\u5f20\uff09\u3002",
+                "\u5148\u5728\u8054\u901a App \u5207\u5230\u6ca1\u62a2\u8fc7\u5238\u7684\u53f7\uff0c\u542f\u7528\u6293 Cookie \u91cd\u5199\u8fdb\u300c\u5e74\u7ec8\u5927\u4fc3\u300d\u6d3b\u52a8\u9875\uff0cCookie \u4f1a\u81ea\u52a8\u5b58\u5165 UNICOM_COOKIE\uff1b\u6293\u5b8c\u7acb\u523b\u7981\u7528\u91cd\u5199\uff0c\u907f\u514d\u5207\u53f7\u8986\u76d6\u3002",
+                "\u4e5f\u53ef\u624b\u52a8\u628a\u6574\u4e32 Cookie \u7c98\u8d34\u5230 UNICOM_COOKIE\u3002Cookie \u53ea\u5b58\u624b\u673a\u672c\u5730 BoxJS\uff0c\u4e0d\u8981\u5916\u4f20\u3002",
+                "\u6b63\u5f0f\u62a2\u524d\u53ef\u628a UNICOM_GRAB_DRY \u586b 1 \u624b\u52a8\u8fd0\u884c\u4e00\u6b21\uff0c\u53ea\u9a8c\u8bc1 Cookie/taskId/\u62a2\u5238\u5730\u5740\u3001\u4e0d\u63d0\u4ea4\uff1b\u9a8c\u8bc1\u901a\u8fc7\u540e\u52a1\u5fc5\u6e05\u7a7a UNICOM_GRAB_DRY\u3002",
+                "\u6539\u5b8c\u914d\u7f6e\u5148\u4fdd\u5b58\u3002\u62a2\u5238\u5f53\u5929\u4fdd\u6301 Quantumult X \u5f00\u542f\u3001\u624b\u673a\u8054\u7f51\uff0c\u4e0d\u8981\u9501\u5c4f\u6740\u540e\u53f0\u3002"
+            ],
+            "icons": [
+                "https://raw.githubusercontent.com/texing602/QuantumultX/main/icon/chinaunicom2.png",
+                "https://raw.githubusercontent.com/texing602/QuantumultX/main/icon/chinaunicom2.png"
+            ],
+            "id": "unicomGrab",
+            "keys": [
+                "UNICOM_COOKIE",
+                "UNICOM_COOKIE_TIME",
+                "BARK_KEY",
+                "UNICOM_GRAB_DRY"
+            ],
+            "name": "\u8054\u901a\u62a250\u5143\u8bdd\u8d39\u5238",
+            "repo": "https://github.com/texing602/QuantumultX/tree/main/Script/check_in/chinaunicom",
+            "scripts": [
+                {
+                    "name": "\u624b\u52a8\u8fd0\u884c\u62a2\u5238\u811a\u672c\uff08\u9a8c\u8bc1\u65f6\u5148\u586b UNICOM_GRAB_DRY=1\uff09",
+                    "script": "https://raw.githubusercontent.com/texing602/QuantumultX/main/Script/check_in/chinaunicom/unicom-grab-50.js"
+                }
+            ],
+            "settings": [
+                {
+                    "autoGrow": true,
+                    "desc": "\u6ca1\u62a2\u8fc7\u5238\u90a3\u4e2a\u53f7\u5728 activity.10010.com \u7684\u6574\u4e32 Cookie\u3002\u53ef\u7528\u6293 Cookie \u91cd\u5199\u81ea\u52a8\u586b\u5165\uff0c\u4e5f\u53ef\u624b\u52a8\u7c98\u8d34\u3002\u53ea\u5b58\u624b\u673a\u672c\u5730\uff0c\u4e0d\u8981\u5916\u4f20\uff1b\u6362\u53f7\u540e\u5fc5\u987b\u91cd\u65b0\u6293\u53d6\u3002",
+                    "id": "UNICOM_COOKIE",
+                    "name": "\u8054\u901a Cookie\uff08\u5fc5\u586b\uff09",
+                    "persistentHint": true,
+                    "rows": 4,
+                    "type": "textarea",
+                    "val": ""
+                },
+                {
+                    "desc": "\u6293 Cookie \u811a\u672c\u81ea\u52a8\u5199\u5165\uff0c\u4e00\u822c\u4e0d\u8981\u624b\u52a8\u6539\u3002\u7528\u6765\u786e\u8ba4 Cookie \u662f\u4ec0\u4e48\u65f6\u5019\u6293\u7684\u3002",
+                    "id": "UNICOM_COOKIE_TIME",
+                    "name": "Cookie \u6293\u53d6\u65f6\u95f4",
+                    "persistentHint": true,
+                    "type": "text",
+                    "val": ""
+                },
+                {
+                    "desc": "\u53ea\u586b Key\uff0c\u4e0d\u8981\u586b\u5b8c\u6574\u63a8\u9001\u5730\u5740\u3002\u586b\u4e86\u62a2\u5238\u7ed3\u679c\u989d\u5916\u63a8 Bark\uff0c\u4e0d\u586b\u53ea\u7528 Quantumult X \u901a\u77e5\u3002",
+                    "id": "BARK_KEY",
+                    "name": "Bark Key\uff08\u53ef\u9009\uff09",
+                    "persistentHint": true,
+                    "type": "text",
+                    "val": ""
+                },
+                {
+                    "desc": "\u586b 1 \u53ea\u9a8c\u8bc1 Cookie/taskId/\u62a2\u5238\u5730\u5740\u3001\u4e0d\u63d0\u4ea4\u62a2\u5238\u3002\u9a8c\u8bc1\u901a\u8fc7\u540e\u52a1\u5fc5\u6e05\u7a7a\uff0c\u5426\u5219\u6b63\u5f0f\u62a2\u5238\u65f6\u4e0d\u4f1a\u63d0\u4ea4\u3002",
+                    "id": "UNICOM_GRAB_DRY",
+                    "name": "\u9a8c\u8bc1\u6a21\u5f0f\uff08\u6b63\u5f0f\u62a2\u524d\u6e05\u7a7a\uff09",
+                    "persistentHint": true,
+                    "type": "text",
+                    "val": ""
+                }
+            ]
+        }
+    ],
+    "author": "@texing602",
+    "icon": "https://raw.githubusercontent.com/texing602/QuantumultX/main/icon/chinaunicom2.png",
+    "id": "texing602.unicom-grab.sub",
+    "name": "\u8054\u901a\u62a250\u5143\u8bdd\u8d39\u5238",
+    "repo": "https://github.com/texing602/QuantumultX/tree/main/Script/check_in/chinaunicom"
+}
