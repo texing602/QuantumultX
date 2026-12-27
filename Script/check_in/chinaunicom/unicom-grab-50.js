@@ -198,9 +198,26 @@ async function main() {
   log(grab.url ? "抢券地址已现取" : "抢券地址未取到：" + grab.note);
 
   if (DRY_RUN) {
-    notify(grab.url ? "✅ 联通抢券测试" : "❌ 联通抢券测试",
-      resolved.note + "；" + (grab.url ? "抢券地址可取，Cookie 有效（未提交）" : grab.note));
+    // 场次未开时 flowManagement 不下发 urlList（如 S5 明天才开），
+    // 这不算失败：Cookie/taskId 验证通过即可，地址正式开抢前现取。
+    if (grab.url) {
+      notify("✅ 联通抢券测试", resolved.note + "；抢券地址可取，Cookie 有效（未提交）");
+    } else if (resolved.confirmed) {
+      notify("✅ 联通抢券测试",
+        resolved.note + "，Cookie 有效（未提交）；抢券地址未取到（" + grab.note +
+        "），场次未开时不下发，地址明天开抢前现取");
+    } else {
+      notify("❌ 联通抢券测试", resolved.note + "；" + grab.note);
+    }
     return;
+  }
+
+  // 预取没拿到地址（场次未开不下发 urlList）：临近 10:00 反复重试取，
+  // 到开抢前 1.5 秒停手，避免请求拖过 10:00:00.0
+  while (!grab.url && Date.now() < target.getTime() - 1500) {
+    await sleep(500);
+    grab = await fetchGrabUrl(resolved.taskId);
+    log(grab.url ? "抢券地址已现取" : "抢券地址未取到：" + grab.note + "，继续重试");
   }
 
   // 精准等到 10:00:00.0
@@ -209,17 +226,24 @@ async function main() {
 
   let lastCode = "";
   let lastNote = "";
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+  let attempt = 0; // 只计真正发出的提交，取不到地址不占次数
+  let urlMisses = 0;
+  while (attempt < MAX_ATTEMPTS) {
     // 地址失效/未取到时现取；前 3 发用预取地址抢速度，之后每发刷新
-    if (!grab.url || attempt > 3) {
+    if (!grab.url || attempt >= 3) {
       grab = await fetchGrabUrl(resolved.taskId);
       if (!grab.url) {
+        // urlList 可能开抢后才下发：250ms 间隔重试取地址，
+        // 最多等到 10:00 后 10 秒，不消耗提交次数
+        urlMisses++;
         lastNote = grab.note;
-        log("第 " + attempt + " 发：无抢券地址，" + grab.note);
-        if (attempt < MAX_ATTEMPTS) await sleep(RETRY_DELAY_MS);
+        log("无抢券地址（" + grab.note + "），重试取地址 " + urlMisses);
+        if (Date.now() > target.getTime() + 10000 || urlMisses > 40) break;
+        await sleep(RETRY_DELAY_MS);
         continue;
       }
     }
+    attempt++;
 
     const sep = grab.url.indexOf("?") >= 0 ? "&" : "?";
     const submitUrl = grab.url + sep +
@@ -267,7 +291,8 @@ async function main() {
   }
 
   notify("❌ 联通 50 元券没抢到",
-    "共尝试 " + MAX_ATTEMPTS + " 次，最后返回 " + lastCode +
+    "共提交 " + attempt + " 次" +
+    (lastCode ? "，最后返回 " + lastCode : "") +
     (lastNote ? "（" + lastNote + "）" : "") + "；" + resolved.note);
 }
 
