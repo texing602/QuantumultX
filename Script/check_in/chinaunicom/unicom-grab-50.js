@@ -72,6 +72,33 @@ function identityOf(cookie) {
   return "";
 }
 
+// 账号显示标签：能解出明文/脱敏号码只显示尾号 4 位，解不出显示标识短哈希。
+// 绝不显示完整号码、不打印标识字段原值。
+function labelOf(cookie) {
+  const pairs = {};
+  String(cookie).split(";").forEach((p) => {
+    const i = p.indexOf("=");
+    if (i > 0) pairs[p.slice(0, i).trim()] = p.slice(i + 1).trim();
+  });
+  for (const k of ["c_mobile", "enc_acc", "numToken", "mobile", "phone", "acc", "account"]) {
+    if (!pairs[k]) continue;
+    let v = pairs[k];
+    try { v = decodeURIComponent(v); } catch (e) {}
+    const cands = [v];
+    try { if (typeof atob === "function") cands.push(atob(v.replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) {}
+    for (const s of cands) {
+      const masked = s.match(/(^|[^0-9A-Za-z])1[3-9]\d\*{2,}(\d{4})([^0-9A-Za-z]|$)/);
+      if (masked) return "尾号" + masked[2];
+      const plain = s.match(/(^|[^0-9A-Za-z])(1[3-9]\d{9})([^0-9A-Za-z]|$)/);
+      if (plain) return "尾号" + plain[2].slice(-4);
+    }
+  }
+  const id = identityOf(cookie) || String(cookie);
+  let h = 5381;
+  for (let i = 0; i < id.length; i++) h = ((h << 5) + h + id.charCodeAt(i)) >>> 0;
+  return "标识#" + h.toString(16).padStart(8, "0").slice(-4);
+}
+
 // 解析多账号：换行或 ### 分隔；同一账号只留最后一串
 function parseCookies(raw) {
   const parts = String(raw || "")
@@ -180,7 +207,7 @@ async function resolveTaskId(acct) {
       const tasks = [];
       collectTasks(r.json, tasks, 0);
       const ids = tasks.map((t) => t.taskId);
-      log("账号" + acct.idx + " 活动信息返回 taskId 共 " + ids.length + " 个");
+      log(acct.label + " 活动信息返回 taskId 共 " + ids.length + " 个");
       const cands = tasks.filter(looksLike50);
       if (cands.length === 1) {
         return { taskId: cands[0].taskId, confirmed: true, note: "活动信息确认 50 元 taskId" };
@@ -219,9 +246,9 @@ async function fetchGrabUrl(acct) {
 // 单账号预取：确认 taskId + 现取抢券地址
 async function prepare(acct) {
   acct.resolved = await resolveTaskId(acct);
-  log("账号" + acct.idx + " " + acct.resolved.note);
+  log(acct.label + " " + acct.resolved.note);
   acct.grab = await fetchGrabUrl(acct);
-  log("账号" + acct.idx + " " + (acct.grab.url ? "抢券地址已现取" : "抢券地址未取到：" + acct.grab.note));
+  log(acct.label + " " + (acct.grab.url ? "抢券地址已现取" : "抢券地址未取到：" + acct.grab.note));
   return acct;
 }
 
@@ -241,7 +268,7 @@ async function grabOne(acct, target) {
         // 最多等到 10:00 后 10 秒，不消耗提交次数
         urlMisses++;
         lastNote = grab.note;
-        log("账号" + acct.idx + " 无抢券地址（" + grab.note + "），重试取地址 " + urlMisses);
+        log(acct.label + " 无抢券地址（" + grab.note + "），重试取地址 " + urlMisses);
         if (Date.now() > target.getTime() + 10000 || urlMisses > 40) break;
         await sleep(RETRY_DELAY_MS);
         continue;
@@ -261,7 +288,7 @@ async function grabOne(acct, target) {
       const msg = r.json ? String(findField(r.json, ["msg", "message", "resultMsg"], 0) || "") : "";
       lastCode = code || ("HTTP " + r.status);
       lastNote = msg;
-      log("账号" + acct.idx + " 第 " + attempt + " 发返回 code=" + lastCode + (msg ? " msg=" + msg : ""));
+      log(acct.label + " 第 " + attempt + " 发返回 code=" + lastCode + (msg ? " msg=" + msg : ""));
 
       if (code === "0000" && uuid) {
         let verifyNote = "";
@@ -272,23 +299,23 @@ async function grabOne(acct, target) {
         } catch (e) {
           verifyNote = "校验请求失败，以提交成功为准";
         }
-        return { idx: acct.idx, ok: true, attempt: attempt, code: lastCode, note: verifyNote };
+        return { idx: acct.idx, label: acct.label, ok: true, attempt: attempt, code: lastCode, note: verifyNote };
       }
       if (code === "0000" && !uuid) {
-        return { idx: acct.idx, ok: false, attempt: attempt, code: lastCode, note: "返回 0000 但无 uuid，去卡券里确认" };
+        return { idx: acct.idx, label: acct.label, ok: false, attempt: attempt, code: lastCode, note: "返回 0000 但无 uuid，去卡券里确认" };
       }
       // 0108 库存不足：头几秒继续重试（放量延迟），封顶次数内不放弃
       grab = { url: "", note: "" };
     } catch (e) {
       lastCode = "请求异常";
       lastNote = "";
-      log("账号" + acct.idx + " 第 " + attempt + " 发异常");
+      log(acct.label + " 第 " + attempt + " 发异常");
       grab = { url: "", note: "" };
     }
 
     if (attempt < MAX_ATTEMPTS) await sleep(RETRY_DELAY_MS);
   }
-  return { idx: acct.idx, ok: false, attempt: attempt, code: lastCode, note: lastNote };
+  return { idx: acct.idx, label: acct.label, ok: false, attempt: attempt, code: lastCode, note: lastNote };
 }
 
 async function main() {
@@ -296,7 +323,7 @@ async function main() {
     notify("❌ 联通抢50元券", "没填 UNICOM_COOKIE（BoxJS 变量），无法抢券");
     return;
   }
-  const accounts = COOKIES.map((cookie, i) => ({ idx: i + 1, cookie: cookie }));
+  const accounts = COOKIES.map((cookie, i) => ({ idx: i + 1, cookie: cookie, label: "账号" + (i + 1) + "（" + labelOf(cookie) + "）" }));
   log("共 " + accounts.length + " 个账号");
 
   const now = new Date();
@@ -319,9 +346,9 @@ async function main() {
     // 场次未开时 flowManagement 不下发 urlList（如 S5 明天才开），
     // 这不算失败：Cookie/taskId 验证通过即可，地址正式开抢前现取。
     const lines = accounts.map((a) => {
-      if (a.grab.url) return "账号" + a.idx + "：✅ " + a.resolved.note + "；抢券地址可取（未提交）";
-      if (a.resolved.confirmed) return "账号" + a.idx + "：✅ " + a.resolved.note + "；抢券地址未取到（" + a.grab.note + "），场次未开时不下发，开抢前现取";
-      return "账号" + a.idx + "：❌ " + a.resolved.note + "；" + a.grab.note;
+      if (a.grab.url) return a.label + "：✅ " + a.resolved.note + "；抢券地址可取（未提交）";
+      if (a.resolved.confirmed) return a.label + "：✅ " + a.resolved.note + "；抢券地址未取到（" + a.grab.note + "），场次未开时不下发，开抢前现取";
+      return a.label + "：❌ " + a.resolved.note + "；" + a.grab.note;
     });
     const allOk = accounts.every((a) => a.resolved.confirmed);
     notify((allOk ? "✅" : "❌") + " 联通抢券测试（" + accounts.length + " 个账号）", lines.join("\n"));
@@ -334,7 +361,7 @@ async function main() {
     while (!acct.grab.url && Date.now() < target.getTime() - 1500) {
       await sleep(500);
       acct.grab = await fetchGrabUrl(acct);
-      log("账号" + acct.idx + " " + (acct.grab.url ? "抢券地址已现取" : "抢券地址未取到：" + acct.grab.note + "，继续重试"));
+      log(acct.label + " " + (acct.grab.url ? "抢券地址已现取" : "抢券地址未取到：" + acct.grab.note + "，继续重试"));
     }
   }));
 
@@ -345,7 +372,7 @@ async function main() {
   const results = await Promise.all(accounts.map((acct) => grabOne(acct, target)));
   const winCount = results.filter((r) => r.ok).length;
   const lines = results.map((r) =>
-    "账号" + r.idx + "：" + (r.ok ? "🎉 抢到了" : "❌ 没抢到") +
+    r.label + "：" + (r.ok ? "🎉 抢到了" : "❌ 没抢到") +
     "，共提交 " + r.attempt + " 次" +
     (r.code ? "，最后返回 " + r.code : "") +
     (r.note ? "（" + r.note + "）" : ""));

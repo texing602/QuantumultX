@@ -43,6 +43,33 @@ function identityOf(cookie) {
   return "";
 }
 
+// 账号显示标签：能解出明文/脱敏号码只显示尾号 4 位，解不出显示标识短哈希。
+// 绝不显示完整号码、不打印标识字段原值。
+function labelOf(cookie) {
+  const pairs = {};
+  String(cookie).split(";").forEach((p) => {
+    const i = p.indexOf("=");
+    if (i > 0) pairs[p.slice(0, i).trim()] = p.slice(i + 1).trim();
+  });
+  for (const k of ["c_mobile", "enc_acc", "numToken", "mobile", "phone", "acc", "account"]) {
+    if (!pairs[k]) continue;
+    let v = pairs[k];
+    try { v = decodeURIComponent(v); } catch (e) {}
+    const cands = [v];
+    try { if (typeof atob === "function") cands.push(atob(v.replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) {}
+    for (const s of cands) {
+      const masked = s.match(/(^|[^0-9A-Za-z])1[3-9]\d\*{2,}(\d{4})([^0-9A-Za-z]|$)/);
+      if (masked) return "尾号" + masked[2];
+      const plain = s.match(/(^|[^0-9A-Za-z])(1[3-9]\d{9})([^0-9A-Za-z]|$)/);
+      if (plain) return "尾号" + plain[2].slice(-4);
+    }
+  }
+  const id = identityOf(cookie) || String(cookie);
+  let h = 5381;
+  for (let i = 0; i < id.length; i++) h = ((h << 5) + h + id.charCodeAt(i)) >>> 0;
+  return "标识#" + h.toString(16).padStart(8, "0").slice(-4);
+}
+
 function parseCookies(raw) {
   return String(raw || "")
     .split(/###|\r?\n/)
@@ -83,7 +110,7 @@ try {
       }
       $prefs.setValueForKey(list.join("\n###\n"), KEY);
       $prefs.setValueForKey(time, TIME_KEY);
-      notify(`账号${idx + 1} ${action} ✅`,
+      notify(`账号${idx + 1}（${labelOf(cookie)}） ${action} ✅`,
         `共 ${list.length} 个账号，长度 ${cookie.length}，识别字段 ${id ? id.split("=")[0] : "无（整串判重）"}，时间 ${time}。切号再进活动页可追加下一个；全部抓完请禁用这条重写。`);
     }
   }
