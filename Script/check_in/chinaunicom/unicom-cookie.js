@@ -109,6 +109,7 @@ try {
         action = "已保存";
       }
       $prefs.setValueForKey(list.join("\n###\n"), KEY);
+      $prefs.setValueForKey(list.join("\n###\n"), "UNICOM_COOKIE_BAK");
       $prefs.setValueForKey(time, TIME_KEY);
       notify(`账号${idx + 1}（${labelOf(cookie)}） ${action} ✅`,
         `共 ${list.length} 个账号，长度 ${cookie.length}，识别字段 ${id ? id.split("=")[0] : "无（整串判重）"}，时间 ${time}。切号再进活动页可追加下一个；全部抓完请禁用这条重写。`);

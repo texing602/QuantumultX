@@ -115,7 +115,13 @@ function parseCookies(raw) {
   return Array.from(byId.values()).concat(noId);
 }
 
-const COOKIES = parseCookies(readVar("UNICOM_COOKIE"));
+let cookieRaw = readVar("UNICOM_COOKIE");
+let cookieFromBackup = false;
+if (!cookieRaw.trim()) { cookieRaw = readVar("UNICOM_COOKIE_BAK"); cookieFromBackup = !!cookieRaw.trim(); }
+const COOKIES = parseCookies(cookieRaw);
+// 每次成功读到就自动备份一份到 UNICOM_COOKIE_BAK，防 BoxJS 误清主变量
+try { if (cookieRaw.trim() && typeof $prefs !== "undefined") $prefs.setValueForKey(cookieRaw, "UNICOM_COOKIE_BAK"); } catch (e) {}
+if (cookieFromBackup) console.log("[联通抢50] ⚠️ 主变量为空，已用备份 UNICOM_COOKIE_BAK");
 
 function headersFor(cookie) {
   return {
