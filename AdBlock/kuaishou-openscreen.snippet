@@ -1,0 +1,6 @@
+# 快手开屏广告
+# 2026-12-30 抓包确认: az4-api.ksapisrv.com/rest/n/ad/splashAd 未被墨鱼去开屏2.0覆盖
+^https:\/\/[^\/]*\.ksapisrv\.com\/rest\/n\/ad\/splashAd url reject-200
+^https:\/\/open\.e\.kuaishou\.com\/rest\/e\/v3\/open\/univ url reject-200
+
+hostname = *.ksapisrv.com, open.e.kuaishou.com
